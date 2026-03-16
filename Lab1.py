@@ -132,3 +132,53 @@ heuristics_astar = {
 }
 
 astar(graph_astar, heuristics_astar, 'Start', 'Goal')
+
+
+# ==========================================
+# Question 5 : The weighted A* algorithm
+# ==========================================
+def weighted_astar(graph, heuristics, start, goal, w):
+    # Priority Queue stores tuples: (f_score, node, path, g_score)
+    queue = [(w*heuristics[start], start, [start], 0)]
+    visited = set()
+    expanded_count = 0
+
+    print(f"--- Weighted A* Trace (w={w}) ---")
+    while queue:
+        fw_score, node, path, g_score = heapq.heappop(queue)
+
+        if node in visited:
+            continue
+        
+        visited.add(node)
+        expanded_count+=1
+
+        if node == goal:
+            return path, g_score, expanded_count
+
+        for neighbor, edge_cost in sorted(graph.get(node, {}).items()):
+            if neighbor not in visited:
+                new_g = g_score + edge_cost
+
+                new_f = new_g + (w*heuristics.get(neighbor, 0))
+                heapq.heappush(queue, (new_f, neighbor, path + [neighbor], new_g))
+    
+    return None, 0, expanded_count
+
+h1 = {'Start': 3, 'A': 2, 'B': 5, 'C': 2, 'D': 1, 'Goal': 0}
+
+# 5.2 Experiments for w in {1, 1.5, 2, 3}
+weights = [1, 1.5, 2, 3]
+results = {}
+
+for w in weights:
+    path, cost, expanded = weighted_astar(graph_astar, h1, 'Start', 'Goal', w)
+    results[w] = {"path": path, "cost": cost, "expanded": expanded}
+
+# Display Results
+print("\n--- Summary of Results ---")
+print(f"{'w':<5} | {'Path':<25} | {'Cost':<5} | {'Nodes Expanded':<15}")
+print("-" * 60)
+for w in weights:
+    res = results[w]
+    print(f"{w:<5} | {str(res['path']):<25} | {res['cost']:<5} | {res['expanded']:<15}")
